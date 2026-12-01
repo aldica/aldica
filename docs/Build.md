@@ -8,7 +8,7 @@ As with any Maven-based project, a general build can be performed by executing `
 
 By inheritance from the Acosix Alfresco Maven framework, this project uses the [Maven Toolchains plugin](http://maven.apache.org/plugins/maven-toolchains-plugin) to allow potential cross-compilation against different Java versions. This plugin is used to avoid inconsistent compiler and library versions compared to when only the source/target compiler options of the Maven Compiler plugin are set, which - as an example - has caused issues with some Alfresco releases in the past when Alfresco compiled for Java 7 using the Java 8 libraries, producing a build that was apparently compatible with Java 7, but would fail in random situations due to API incompatibilities.
 
-In order to build the project it is necessary to provide a basic toolchain configuration via the user specific Maven configuration home (usually ~/.m2/). That file (toolchains.xml) only needs to list the path to a compatible JDK for the Java version required by this project. The following is a sample file defining a Java 7 and 8 development kit. The aldica module currently only requires the availability of a Java 8 development kit, but may in the future upgrade to Java 11.
+In order to build the project it is necessary to provide a basic toolchain configuration via the user specific Maven configuration home (usually ~/.m2/). That file (toolchains.xml) only needs to list the path to a compatible JDK for the Java version required by this project. The following is a sample file defining a Java 11 development kit. The aldica module currently requires the availability of a Java 11 development kit at minimum, as dictated by an update of the Apache Ignite library.
 
 ```xml
 <?xml version='1.0' encoding='UTF-8'?>
@@ -16,21 +16,11 @@ In order to build the project it is necessary to provide a basic toolchain confi
   <toolchain>
     <type>jdk</type>
     <provides>
-      <version>1.8</version>
+      <version>1.11</version>
       <vendor>oracle</vendor>
     </provides>
     <configuration>
-      <jdkHome>C:\Program Files\Java\jdk1.8.0_112</jdkHome>
-    </configuration>
-  </toolchain>
-  <toolchain>
-    <type>jdk</type>
-    <provides>
-      <version>1.7</version>
-      <vendor>oracle</vendor>
-    </provides>
-    <configuration>
-      <jdkHome>C:\Program Files\Java\jdk1.7.0_80</jdkHome>
+      <jdkHome>C:\Program Files\Java\jdk-11</jdkHome>
     </configuration>
   </toolchain>
 </toolchains>
@@ -44,11 +34,11 @@ Ubuntu example:
   <toolchain>
     <type>jdk</type>
     <provides>
-      <version>1.8</version>
-      <vendor>oracle</vendor>
+      <version>1.11</version>
+      <vendor>openjdk</vendor>
     </provides>
     <configuration>
-      <jdkHome>/usr/lib/jvm/java-1.8.0-openjdk-amd64/</jdkHome>
+      <jdkHome>/usr/lib/jvm/java-11-openjdk-amd64/</jdkHome>
     </configuration>
   </toolchain>
 </toolchains>
