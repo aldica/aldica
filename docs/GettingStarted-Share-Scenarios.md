@@ -4,13 +4,19 @@ The configuration for Alfresco Share uses the non-standard configuration file `s
 
 ## Trivial: running on a single node
 
-In the simplest deployment scenario, this module is only installed on a single Alfresco Share instance. In this configuration, the module does not require any mandatory configuration and is ready to run out-of-the-box. The following optional, high-level configuration parameters in share-global.properties may still be of interest:
+In the simplest deployment scenario, this module is only installed on a single Alfresco Share instance. Unlike Alfresco Content Services, Share cannot use database-backed automatic member registration: its Apache Ignite discovery IP finder is configured as non-shared. With current Ignite versions bundled in this module line, an empty `aldica.core.initialMembers` list causes startup to fail (for example with `Non-shared IP finder must have IP addresses specified in TcpDiscoveryIpFinder.getRegisteredAddresses()`).
+
+Even for a single Share instance, set `aldica.core.initialMembers` so that it includes at least that instance (for example the container / host name used for discovery, such as `share`). In Docker or other environments where the resolved network identity should be stable, also set `aldica.core.local.id` and `aldica.core.local.host` (and `aldica.core.public.host` when address translation applies). The project's [`docker/docker-compose.yml`](../docker/docker-compose.yml) already configures these properties for the Share services.
+
+The following high-level configuration parameters in share-global.properties may still be of interest:
 
 - `aldica.core.enabled`: true/false configuration to globally control the activation of this module's features - defaults to true
+- `aldica.core.initialMembers`: comma-separated list of discovery addresses; **required** so the non-shared IP finder has at least one registered address (include the local Share node itself in a single-node setup)
+- `aldica.core.local.id` / `aldica.core.local.host`: optional but recommended in containerised deployments for a stable grid member identity
 - `aldica.core.storage.defaultStorageRegion.initialSize`: the amount of off-heap memory to pre-allocate for storage (caches) - defaults to 32 MiB
 - `aldica.core.storage.defaultStorageRegion.maxSize`: the limit to the amount of off-heap memory allowed to be used for storage (caches) - defaults to 128 MiB
 
-**Note**: The Share extension of this project does not provide any alternative caching implementation for Alfresco Share / Alfresco Surf. In the trivial deployment scenario, there will be no functional difference from default Alfresco Share, apart from the fact that an internal data grid is started.
+**Note**: The Share extension of this project does not provide any alternative caching implementation for Alfresco Share / Alfresco Surf. In the trivial deployment scenario, there will be no functional difference from default Alfresco Share beyond starting the internal data grid (once discovery is configured as above).
 
 ## Simple: grid with explicitly configured initial members
 
@@ -22,7 +28,7 @@ In contrast to Alfresco Content Services, the extension to Alfresco Share of thi
 
 If no port / port range is provided in an individual value of the initial members list, then the configured TCP port for Apache Ignite handling discovery of this Alfresco Share instance (`aldica.core.local.disco.port`) is also assumed to be used for the other instance.
 
-THe following configuration parameters in share-global.properties concern other key options, which should be considered: 
+The following configuration parameters in share-global.properties concern other key options, which should be considered: 
 
 - `aldica.core.enabled`: true/false configuration (default: true) to globally control the activation of this module's features - defaults to true
 - `aldica.core.name`: the name of the data grid to establish / connect to, which can be used to ensure instances only join the "right" grid - defaults to 'shareGrid'

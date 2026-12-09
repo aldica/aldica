@@ -10,6 +10,19 @@ along with a simple Nginx load balancer.
 
 # Prerequisites
 * Docker daemon and client
+* Sufficient host memory for the sample cluster (the compose file comments call for on the order of **12 GB** RAM distributed across containers)
+
+# JVM / module requirements
+
+The sample stack must pass the Java module opens and Ignite system properties described in [Configuration-JVMProperties.md](./Configuration-JVMProperties.md) (in particular the `--add-opens=…` list for Java 11+ and `-DIGNITE_SKIP_CONFIGURATION_CONSISTENCY_CHECK=true`). Treat that document as the canonical reference.
+
+The checked-in [`docker/docker-compose.yml`](../docker/docker-compose.yml) may still show older JVM flags (for example `--add-exports` and `--illegal-access=permit`). Prefer the settings from Configuration-JVMProperties when adapting the sample or integrating aldica into another ACS Community Compose project.
+
+When adding aldica to a **single-node** ACS Community deployment (one Repository + one Share) rather than this multi-node sample:
+
+* Follow the Acosix AMP artifact / install-order notes in the project [README](../README.md#dependencies).
+* Reduce Repository off-heap storage defaults if the host is memory-constrained — see [GettingStarted-ACS-Scenarios.md](./GettingStarted-ACS-Scenarios.md).
+* Configure Share discovery (`aldica.core.initialMembers`, and typically `aldica.core.local.id` / `aldica.core.local.host`) even for a single Share instance — see [GettingStarted-Share-Scenarios.md](./GettingStarted-Share-Scenarios.md).
 
 # Installation
 Running `docker-compose up -d --build` within the `docker` sub-folder, will:

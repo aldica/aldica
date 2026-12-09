@@ -41,7 +41,14 @@ This module depends on the following projects / libraries:
 - IntelliJ IDEA Annotations (Apache License, Version 2.0)
 - Acosix Alfresco Utility (Apache License, Version 2.0)
 
-The module AMPs produced by the build of this project will include all the necessary components / libraries provided by the Apache Ignite project and IntelliJ IDEA Annotations. The Acosix Alfresco Utility project itself provides its own module AMPs, which need to be installed in Alfresco Content Services / Share before the corresponding AMP of this project can be installed.
+The module AMPs produced by the build of this project will include all the necessary components / libraries provided by the Apache Ignite project and IntelliJ IDEA Annotations. Those two libraries therefore do **not** need to be installed as separate artifacts when using the aldica AMPs.
+
+The Acosix Alfresco Utility project provides its own module AMPs, which need to be installed in Alfresco Content Services / Share **before** the corresponding AMP of this project can be installed. The required Acosix AMP differs by tier and must match the module id declared in aldica's `module.properties`:
+
+- Repository: install `de.acosix.alfresco.utility.repo` (module id `acosix-utility`). The aldica Repository AMP declares `module.depends.acosix-utility`. Do **not** use only `de.acosix.alfresco.utility.core.repo` (module id `acosix-utility-core`) for the Repository tier — that AMP does not satisfy the dependency.
+- Share: install `de.acosix.alfresco.utility.core.share` (module id `acosix-utility-core`). The aldica Share AMP declares `module.depends.acosix-utility-core`.
+
+**Note on install order**: Alfresco Module Management Tool (MMT) batch / `-directory` installs typically process AMPs in alphabetical file-name order. With common file names, `aldica-*` is installed **before** `de.acosix.*`, which fails the module dependency check. Install the Acosix AMP(s) explicitly first, then the aldica AMP(s).
 
 When the installable JARs produced by the build of this project are used for installation, the developer / user is responsible to either manually install all the required components / libraries provided by the listed projects, or use a build system to collect all relevant direct / transitive dependencies.
 **Note**: The Acosix Alfresco Utility project is also built using templates from the Acosix Alfresco Maven project, and as such produces similar artifacts. Automatic resolution and collection of (transitive) dependencies using Maven / Gradle will resolve the Java *classes* JAR as a dependency, and **not** the installable (Simple Alfresco Module) variant. It is recommended to exclude Acosix Alfresco Utility from transitive resolution and instead include it directly / explicitly.
