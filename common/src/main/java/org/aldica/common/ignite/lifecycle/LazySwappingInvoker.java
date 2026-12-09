@@ -98,26 +98,25 @@ public class LazySwappingInvoker<E> implements InvocationHandler
     protected MethodHandle bindIfSupported(final Method method)
     {
         MethodHandle mh = null;
-        boolean bound = false;
         final Class<?> declaringClass = method.getDeclaringClass();
         try
         {
             if (declaringClass.isInstance(this.backingObject))
             {
                 mh = MethodHandles.publicLookup().unreflect(method);
+                mh = mh.bindTo(this.backingObject);
             }
             else if (declaringClass.isInstance(this))
             {
                 mh = MethodHandles.publicLookup().unreflect(method);
                 mh = mh.bindTo(this);
-                bound = true;
             }
         }
         catch (final IllegalAccessException iae)
         {
             throw new AlfrescoRuntimeException("Cannot obtain method handle", iae);
         }
-        return mh != null && !bound ? mh.bindTo(this.backingObject) : mh;
+        return mh;
     }
 
     protected void resetBoundMethodHandles()

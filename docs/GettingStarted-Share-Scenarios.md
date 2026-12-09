@@ -1,6 +1,6 @@
 # Getting Started: Alfresco Share Configuration Scenarios
 
-The configuration for Alfresco Share uses the non-standard configuration file `share-global.properties` provided by the Acosix Utility module. This configuration file can be placed in the `&lt;tomcatPath&gt;/shared/classes/` directory just like the alfresco-global.properties file for Alfresco Content Services, or any other path that may have been added to the Share web application's classpath root. 
+The configuration for Alfresco Share uses the non-standard configuration file `share-global.properties` provided by the Acosix Utility module. This configuration file can be placed in the `&lt;tomcatPath&gt;/shared/classes/` directory just like the `alfresco-global.properties` file for Alfresco Content Services, or any other path that may have been added to the Share web application's classpath root.
 
 ## Trivial: running on a single node
 
