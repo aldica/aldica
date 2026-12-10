@@ -11,6 +11,8 @@ In the simplest deployment scenario, this module is only installed on a single A
 
 **Note**: This module uses memory-mapped files to access off-heap memory for caching (path defined by parameter `aldica.core.storage.defaultStorageRegion.swapPath` - defaults to the Tomcat temporary files folder). This allows the storage to greatly exceed the total amount of physical memory available in the environment. This is why the default limit is set to 16 GiB, even though many small systems may not have that much memory available. By using memory-mapped files for off-heap memory / storage, swap handling is delegated to the operating system. For optimal performance, it is recommended to either have sufficient physical memory available or ensure an SSD devices is used for the swap path.
 
+On hosts or Docker containers with limited RAM (for example a single-node ACS Community stack with a few gigabytes of container `mem_limit`), keep the default sizes only if the environment can absorb them. Otherwise lower `aldica.core.storage.defaultStorageRegion.initialSize` and `aldica.core.storage.defaultStorageRegion.maxSize` (and ensure a sensible JVM heap via `-Xms` / `-Xmx`) so Apache Ignite does not report that the configured on-host memory budget far exceeds available RAM, which can lead to swapping or `OutOfMemoryError`.
+
 ## Simple: horizontal scaling with automatic registration and discovery
 
 In a simple deployment scenario of multiple Alfresco Content Services instances or when combined with the Repository companion application, little to no configuration is required. This module's extension for Alfresco Content Services includes features for automatic self-registration of instances via the Alfresco AttributeService (stored in the database) and automatic discovery of other, existing / running instances using the same registration data. Provided that there is no network address translation (NAT) or firewall affecting the network connections between the various Alfresco Content Services instances, and all instances access the same, central database instance, these two capabilities enable the module to work with only a minimal amount of mandatory configuration.
@@ -19,13 +21,13 @@ The following configuration parameters in alfresco-global.properties must be alt
 
 - `aldica.caches.remoteSupport.enabled`: true/false configuration to control the activation of distributed caches - defaults to false
 
-If the Repository companion application is used, it only needs to be configured to reference the repsoitory as an initial member of the data grid in its custom-config.properties file. This can be done using the `aldica.core.initialMembers` parameter, which supports a comma-separated list of addresses, where each individual address can be:
+If the Repository companion application is used, it only needs to be configured to reference the repository as an initial member of the data grid in its custom-config.properties file. This can be done using the `aldica.core.initialMembers` parameter, which supports a comma-separated list of addresses, where each individual address can be:
 
 - a simple IP address or host name
 - an IP address or host name, and port for Apache Ignite discovery handling
 - an IP address or host name, and port range for Apache Ignite discovery handling, e.g. 5.5.5.5:47110..47115
 
-THe following configuration parameters in alfresco-global.properties concern other key options, which should be considered: 
+The following configuration parameters in alfresco-global.properties concern other key options, which should be considered: 
 
 - `aldica.core.enabled`: true/false configuration (default: true) to globally control the activation of this module's features - defaults to true
 - `aldica.caches.enabled`: true/false configuration (default: true) to globally control the activation of the cache layer feature of this module - defaults to true
