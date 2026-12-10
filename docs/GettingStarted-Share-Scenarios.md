@@ -13,7 +13,7 @@ The following high-level configuration parameters in share-global.properties may
 - `aldica.core.enabled`: true/false configuration to globally control the activation of this module's features - defaults to true
 - `aldica.core.initialMembers`: comma-separated list of discovery addresses; **required** so the non-shared IP finder has at least one registered address (include the local Share node itself in a single-node setup)
 - `aldica.core.local.id` / `aldica.core.local.host`: optional but recommended in containerised deployments for a stable grid member identity
-- `aldica.core.storage.defaultStorageRegion.initialSize`: the amount of off-heap memory to pre-allocate for storage (caches) - defaults to 32 MiB
+- `aldica.core.storage.defaultStorageRegion.initialSize`: the amount of off-heap memory to pre-allocate for storage (caches) - defaults to 30 MiB (`31457280`; see [Share Configuration Reference](./Configuration-ShareReference.md))
 - `aldica.core.storage.defaultStorageRegion.maxSize`: the limit to the amount of off-heap memory allowed to be used for storage (caches) - defaults to 128 MiB
 
 **Note**: The Share extension of this project does not provide any alternative caching implementation for Alfresco Share / Alfresco Surf. In the trivial deployment scenario, there will be no functional difference from default Alfresco Share beyond starting the internal data grid (once discovery is configured as above).
@@ -53,6 +53,8 @@ that all requests to Share endpoints will be routed to the same instance of Shar
 session) running behind the load balancer. This can for example be accomplished as described
 below for Apache or Nginx, respectively.
 
+For Repository high availability, point Share (and ideally Solr tracking) at the **load balancer** in front of the Repository tier rather than pinning each Share / Solr instance to a single Repository hostname. The preferred [`docker-test`](../docker-test/src/test/docker/docker-compose.yaml) sample currently pins `REPO_HOST` / `SOLR_ALFRESCO_HOST` to `repository-1` for simplicity and does **not** ship Nginx; the legacy [`docker/`](../docker/docker-compose.yml) sample shows Share talking to `loadbalancer` with sticky Share upstreams. When the public HTTP listener blocks Solr tracking APIs (common ACS Community Nginx templates use `return 403` on `/…/service/api/solr/…`), expose an **internal** listener or upstream path without those blocks for Search Services, or Solr tracking will fail even though the UI works.
+
 ### Apache
 
 Create a VirtualHost file, e.g. `/etc/apache2/sites-available/lb_sticky.conf` similar the one
@@ -81,9 +83,7 @@ shown below (adjusted with appropriate values as needed):
 
 ### Nginx
 
-An Nginx example can be seen in the [nginx.conf](../docker/nginx.conf) provided in this project - and 
-used by the [docker-compose.yml](../docker/docker-compose.yml) located in the same folder. The 
-stickyness is enforced by the line `hash $remote_addr consistent;` in the Share section of the file:
+An Nginx sticky-session example lives in the [nginx.conf](../docker/nginx.conf) used by the legacy [docker/docker-compose.yml](../docker/docker-compose.yml). The preferred [`docker-test`](../docker-test/src/test/docker/docker-compose.yaml) sample does not include Nginx; use the snippet below (or Apache) when you add a load balancer in front of multiple Share instances. Stickyness is enforced by `hash $remote_addr consistent;` in the Share upstream:
 ```
 ...
 http {
